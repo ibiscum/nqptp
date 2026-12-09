@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Fixed
+- Prevent debug log prefix construction from mis-tracking remaining buffer space in `generate_preliminary_string`, avoiding possible out-of-bounds writes when multiple prefix fields are enabled.
 - Guard wake-up announce message allocation in `send_awakening_announcement_sequence` by checking `malloc` for `NULL` before use.
 - Make wake-up destination resolution family-consistent by setting `getaddrinfo` hints to the selected `ip_family`.
 - Remove stale, unused `epoll_fd` state from `nqptp.c`.

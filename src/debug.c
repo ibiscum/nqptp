@@ -77,29 +77,50 @@ int debug_level() {
   return debuglev;
 }
 
+static void advance_insertion_point(char **insertion_point, size_t *space_remaining, int written) {
+  if (*space_remaining == 0)
+    return;
+
+  if (written < 0) {
+    size_t appended = strlen(*insertion_point);
+    if (appended >= *space_remaining) {
+      *insertion_point += *space_remaining - 1;
+      *space_remaining = 1;
+    } else {
+      *insertion_point += appended;
+      *space_remaining -= appended;
+    }
+    return;
+  }
+
+  if ((size_t)written >= *space_remaining) {
+    *insertion_point += *space_remaining - 1;
+    *space_remaining = 1;
+  } else {
+    *insertion_point += (size_t)written;
+    *space_remaining -= (size_t)written;
+  }
+}
+
 char *generate_preliminary_string(char *buffer, size_t buffer_length, double tss, double tsl,
                                   const char *filename, const int linenumber, const char *prefix) {
   size_t space_remaining = buffer_length;
   char *insertion_point = buffer;
   if (debugger_show_elapsed_time) {
-    snprintf(insertion_point, space_remaining, "% 20.9f", tss);
-    insertion_point = insertion_point + strlen(insertion_point);
-    space_remaining = space_remaining - strlen(insertion_point);
+    int written = snprintf(insertion_point, space_remaining, "% 20.9f", tss);
+    advance_insertion_point(&insertion_point, &space_remaining, written);
   }
   if (debugger_show_relative_time) {
-    snprintf(insertion_point, space_remaining, "% 20.9f", tsl);
-    insertion_point = insertion_point + strlen(insertion_point);
-    space_remaining = space_remaining - strlen(insertion_point);
+    int written = snprintf(insertion_point, space_remaining, "% 20.9f", tsl);
+    advance_insertion_point(&insertion_point, &space_remaining, written);
   }
   if (debugger_show_file_and_line) {
-    snprintf(insertion_point, space_remaining, " \"%s:%d\"", filename, linenumber);
-    insertion_point = insertion_point + strlen(insertion_point);
-    space_remaining = space_remaining - strlen(insertion_point);
+    int written = snprintf(insertion_point, space_remaining, " \"%s:%d\"", filename, linenumber);
+    advance_insertion_point(&insertion_point, &space_remaining, written);
   }
   if (prefix) {
-    snprintf(insertion_point, space_remaining, "%s", prefix);
-    insertion_point = insertion_point + strlen(insertion_point);
-    space_remaining = space_remaining - strlen(insertion_point);
+    int written = snprintf(insertion_point, space_remaining, "%s", prefix);
+    advance_insertion_point(&insertion_point, &space_remaining, written);
   }
   return insertion_point;
 }
