@@ -61,7 +61,7 @@ $ cd nqptp
 $ autoreconf -fi # about a minute on a Raspberry Pi.
 $ ./configure --with-systemd-startup
 $ make
-# make check
+# make -j1 check
 # make install
 ```
 For Linux/systemd builds, native journald logging can be requested explicitly with:
@@ -93,12 +93,16 @@ $ cd nqptp
 $ autoreconf -fi
 $ ./configure --with-freebsd-startup
 $ make
-# make check
+# make -j1 check
 # make install
 ```
 The `make install` installs a startup script as requested. You should enable it and start it in the normal way:
 
 Unit and regression tests are integrated into `make check`. The C unit test suite uses [cmocka](https://cmocka.org/), which is required at configure time.
+For a serial validation run in this repository, use:
+```
+$ make -j1 check
+```
 
 ### First Install or Update?
 #### Linux

@@ -125,7 +125,7 @@ char *generate_preliminary_string(char *buffer, size_t buffer_length, double tss
   return insertion_point;
 }
 
-void _die(const char *filename, const int linenumber, const char *format, ...) {
+void debug_die(const char *filename, const int linenumber, const char *format, ...) {
   int oldState;
   pthread_setcancelstate(PTHREAD_CANCEL_DISABLE, &oldState);
   char b[1024];
@@ -154,7 +154,7 @@ void _die(const char *filename, const int linenumber, const char *format, ...) {
   exit(EXIT_FAILURE);
 }
 
-void _warn(const char *filename, const int linenumber, const char *format, ...) {
+void debug_warn(const char *filename, const int linenumber, const char *format, ...) {
   int oldState;
   pthread_setcancelstate(PTHREAD_CANCEL_DISABLE, &oldState);
   char b[1024];
@@ -182,7 +182,7 @@ void _warn(const char *filename, const int linenumber, const char *format, ...) 
   pthread_setcancelstate(oldState, NULL);
 }
 
-void _debug(const char *filename, const int linenumber, int level, const char *format, ...) {
+void debug_log(const char *filename, const int linenumber, int level, const char *format, ...) {
   if (level > debuglev)
     return;
   int oldState;
@@ -206,7 +206,7 @@ void _debug(const char *filename, const int linenumber, int level, const char *f
   pthread_setcancelstate(oldState, NULL);
 }
 
-void _inform(const char *filename, const int linenumber, const char *format, ...) {
+void debug_inform(const char *filename, const int linenumber, const char *format, ...) {
   int oldState;
   pthread_setcancelstate(PTHREAD_CANCEL_DISABLE, &oldState);
   char b[1024];

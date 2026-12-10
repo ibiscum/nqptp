@@ -164,7 +164,7 @@ struct __attribute__((__packed__)) ptp_announce {
   uint8_t grandmasterIdentity[8];
   uint16_t stepsRemoved;
   uint8_t timeSource;
-  struct ptp_path_trace_tlv path_trace[0];
+  struct ptp_path_trace_tlv path_trace[];
 };
 
 // this is the extra part for a Sync or Delay_Req message

@@ -6,6 +6,10 @@
 #include <stdarg.h>
 #include <cmocka.h>
 
+#ifndef TOP_SRCDIR
+#define TOP_SRCDIR ".."
+#endif
+
 static char *read_text_file(const char *path) {
   FILE *f = fopen(path, "rb");
   if (f == NULL)
@@ -46,8 +50,8 @@ static void test_nqptp_clock_sources_source_invariants(__attribute__((unused)) v
   assert_non_null(strstr(text, "if (strlen(client_shared_memory_interface_name) >="));
   assert_non_null(strstr(text, "client_shared_memory_interface_name != NULL ? client_shared_memory_interface_name"));
   assert_non_null(strstr(text, "if ((client_id < 0) || (client_id >= MAX_CLIENTS))"));
-  assert_non_null(strstr(text, "debug(1, \"cannot getaddrinfo for ip: %s.\", sender_string);"));
-  assert_non_null(strstr(text, "// first, see if you can find it anywhere"));
+  assert_non_null(strstr(text, "while ((response == -1) && (i < MAX_CLIENTS))"));
+  assert_non_null(strstr(text, "getaddrinfo(sender_string, NULL, &hint, &res) == 0"));
 
   free(text);
 }

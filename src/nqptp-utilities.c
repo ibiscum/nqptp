@@ -97,7 +97,11 @@ void open_sockets_at_port(const char *node, uint16_t port,
         ret = bind(fd, p->ai_addr, p->ai_addrlen);
 
       int flags = fcntl(fd, F_GETFL);
-      fcntl(fd, F_SETFL, flags | O_NONBLOCK);
+      if (flags == -1) {
+        ret = -1;
+      } else if (fcntl(fd, F_SETFL, flags | O_NONBLOCK) == -1) {
+        ret = -1;
+      }
 
       // one of the address families will fail on some systems that
       // report its availability. Do not complain.
@@ -157,26 +161,30 @@ void debug_print_buffer(int level, char *sender, char *buf, size_t buf_len) {
         }
       };
       *obfp = 0;
-      switch (buf[0]) {
-  
-      case 0x10:
-        debug(level, "SYNC: \"%s\".", obf);
-        break;
-      case 0x18:
-        debug(level, "FLUP: \"%s\".", obf);
-        break;
-      case 0x19:
-        debug(level, "DRSP: \"%s\".", obf);
-        break;
-      case 0x1B:
-        debug(level, "ANNC: \"%s\".", obf);
-        break;
-      case 0x1C:
-        debug(level, "SGNL: \"%s\".", obf);
-        break;
-      default:
+      if (buf_len > 0) {
+        switch (buf[0]) {
+
+        case 0x10:
+          debug(level, "SYNC: \"%s\".", obf);
+          break;
+        case 0x18:
+          debug(level, "FLUP: \"%s\".", obf);
+          break;
+        case 0x19:
+          debug(level, "DRSP: \"%s\".", obf);
+          break;
+        case 0x1B:
+          debug(level, "ANNC: \"%s\".", obf);
+          break;
+        case 0x1C:
+          debug(level, "SGNL: \"%s\".", obf);
+          break;
+        default:
+          debug(1, "XXXX  \"%s\".", obf); // output this at level 1
+          break;
+        }
+      } else {
         debug(1, "XXXX  \"%s\".", obf); // output this at level 1
-        break;
       }
       free(obf);
     }
@@ -205,7 +213,7 @@ int get_device_id(uint8_t *id, int *int_length) {
     int found = 0;
 
     for (ifa = ifaddr; ((ifa != NULL) && (found == 0)); ifa = ifa->ifa_next) {
-#ifdef AF_PACKET
+#if defined(CONFIG_FOR_LINUX) && defined(AF_PACKET)
       if ((ifa->ifa_addr) && (ifa->ifa_addr->sa_family == AF_PACKET)) {
         struct sockaddr_ll *s = (struct sockaddr_ll *)ifa->ifa_addr;
         if ((strcmp(ifa->ifa_name, "lo") != 0)) {

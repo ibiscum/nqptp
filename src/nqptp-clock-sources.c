@@ -61,7 +61,7 @@ int client_is_in_use(int client_id) {
   return 0;
 }
 
-int get_client_id(char *client_shared_memory_interface_name) {
+int get_client_id(const char *client_shared_memory_interface_name) {
   int response = -1; // signify not found
   if (client_shared_memory_interface_name != NULL) {
     if (strlen(client_shared_memory_interface_name) >=
@@ -185,7 +185,8 @@ int delete_clients() {
   return response;
 }
 
-int find_clock_source_record(char *sender_string, clock_source_private_data *clocks_private_info) {
+int find_clock_source_record(const char *sender_string,
+                             clock_source_private_data *clocks_private_info) {
   // return the index of the clock in the clock information arrays or -1
   int response = -1;
   int i = 0;
@@ -202,7 +203,7 @@ int find_clock_source_record(char *sender_string, clock_source_private_data *clo
   return response;
 }
 
-int create_clock_source_record(char *sender_string,
+int create_clock_source_record(const char *sender_string,
                                clock_source_private_data *clocks_private_info) {
   // return the index of a clock entry in the clock information arrays or -1 if full
   // initialise the entries in the shared and private arrays
@@ -233,7 +234,7 @@ int create_clock_source_record(char *sender_string,
               FIELD_SIZEOF(clock_source_private_data, ip) - 1);
       clocks_private_info[i].family = family;
       clocks_private_info[i].flags |= (1 << clock_is_in_use);
-      debug(2, "create record for ip: %s, family: %s.", &clocks_private_info[i].ip,
+      debug(2, "create record for ip: %s, family: %s.", clocks_private_info[i].ip,
             clocks_private_info[i].family == AF_INET6 ? "IPv6" : "IPv4");
     } else {
       debug(1, "cannot getaddrinfo for ip: %s.", sender_string);

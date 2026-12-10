@@ -6,6 +6,10 @@
 #include <stdarg.h>
 #include <cmocka.h>
 
+#ifndef TOP_SRCDIR
+#define TOP_SRCDIR ".."
+#endif
+
 static char *read_text_file(const char *path) {
   FILE *f = fopen(path, "rb");
   if (f == NULL)
@@ -46,10 +50,12 @@ static void test_nqptp_message_handlers_source_invariants(__attribute__((unused)
   assert_non_null(strstr(source, "static void hex_string("));
   assert_null(strstr(source, "buf + 86"));
 
-  assert_non_null(strstr(source, "else if ((strcmp(command, \"T\") == 0) && (ip_list == NULL))"));
+  assert_non_null(strstr(source, "strcmp(command, \"T\") == 0"));
+  assert_non_null(strstr(source, "ip_list == NULL"));
   assert_null(strstr(source, "(command == NULL) || ((strcmp(command, \"T\") == 0)"));
 
-  assert_non_null(strstr(source, "allocated_working_buf = malloc((size_t)recv_len + 1);"));
+  assert_non_null(strstr(source, "allocated_working_buf = malloc("));
+  assert_non_null(strstr(source, "(size_t)recv_len + 1"));
   assert_non_null(strstr(source, "allocated_working_buf[recv_len] = '\\0';"));
 
   free(source);

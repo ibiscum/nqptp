@@ -30,11 +30,11 @@
 
 // struct sockaddr_in6 is bigger than struct sockaddr. derp
 #ifdef AF_INET6
-#define SOCKADDR struct sockaddr_storage
-#define SAFAMILY ss_family
+#define NQPTP_SOCKADDR struct sockaddr_storage
+#define NQPTP_SAFAMILY ss_family
 #else
-#define SOCKADDR struct sockaddr
-#define SAFAMILY sa_family
+#define NQPTP_SOCKADDR struct sockaddr
+#define NQPTP_SAFAMILY sa_family
 #endif
 
 void hcton64(uint64_t num, uint8_t *p);

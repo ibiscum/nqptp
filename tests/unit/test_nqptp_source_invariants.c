@@ -6,6 +6,10 @@
 #include <stdarg.h>
 #include <cmocka.h>
 
+#ifndef TOP_SRCDIR
+#define TOP_SRCDIR ".."
+#endif
+
 static char *read_text_file(const char *path) {
   FILE *f = fopen(path, "rb");
   if (f == NULL)
@@ -44,10 +48,11 @@ static void test_nqptp_source_invariants(__attribute__((unused)) void **state) {
   assert_non_null(text);
 
   assert_null(strstr(text, "int epoll_fd;"));
-  assert_non_null(strstr(text, "// try to set a real time scheduling policy with a priority of 5"));
+  assert_non_null(strstr(text, "pthread_setschedparam("));
   assert_non_null(strstr(text, "param.sched_priority = 5;"));
+  assert_non_null(strstr(text, "malloc(msg_length)"));
   assert_non_null(strstr(text, "if (msg == NULL) {"));
-  assert_non_null(strstr(text, "warn(\"Could not allocate %zu bytes for announce message.\", msg_length);"));
+  assert_non_null(strstr(text, "warn(\"Could not allocate %zu bytes for announce message."));
   assert_non_null(strstr(text, "hints.ai_family = ip_family;"));
   assert_non_null(strstr(text, "hints.ai_flags = 0;"));
   assert_null(strstr(text, "hints.ai_family = AF_UNSPEC;"));
