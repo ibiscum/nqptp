@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.9-ibiscum.1
 
 ### Fixed
 - Make SIGINT/SIGTERM handling async-signal-safe by deferring logging/exit to the main loop, and use `-1` (not `0`) as the “socket not found” sentinel when selecting the port-320 send socket.
@@ -70,6 +70,10 @@
 - Update `README.md` control-port protocol description to include `<smi-name> <command> ...` message format.
 - Update `README.md` shared-memory struct example to include `clock_change_offset`.
 - Update `README.md` validation instructions to use explicit serial test command `make -j1 check`.
+- Add a `RELEASE_NOTES.md` entry for friendly-fork pre-release version `1.2.9-ibiscum.1`.
 - Update `nqptp-shm-structures.h` control-port protocol comments to match the current client-prefixed message format.
 - Update `nqptp.8` FILES section to document per-client shared-memory segments (`/dev/shm/<interface-name>`).
 - Update `README.md` build documentation to describe `--with-journald-logging` behavior and fallback.
+
+### Changed
+- Set `AC_INIT` project version to friendly-fork pre-release `1.2.9-ibiscum.1` in `configure.ac`.

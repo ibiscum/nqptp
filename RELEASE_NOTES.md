@@ -1,3 +1,6 @@
+## Version 1.2.9-ibiscum.1, smi11
+* Friendly-fork pre-release version applied on top of upstream `1.2.9` using the `X.Y.Z-<fork>.N` scheme.
+
 ## Version 1.2.9, smi11
 * This is essentially 1.2.9-dev-14-g0c6e601.
 ## Version: 1.2.9-dev-14-g0c6e601, smi11
