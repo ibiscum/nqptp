@@ -104,6 +104,9 @@ typedef struct {
 
 timed_task_t timed_tasks[TIMED_TASKS];
 
+static volatile sig_atomic_t exit_requested = 0;
+static volatile sig_atomic_t exit_signal = 0;
+
 /*
 uint64_t sample_task(uint64_t call_time, __attribute__((unused)) void *private_data) {
   debug(1,"sample_task called.");
@@ -128,13 +131,13 @@ void goodbye(void) {
 }
 
 void intHandler(__attribute__((unused)) int k) {
-  debug(1, "exit on SIGINT");
-  exit(EXIT_SUCCESS);
+  exit_signal = SIGINT;
+  exit_requested = 1;
 }
 
 void termHandler(__attribute__((unused)) int k) {
-  debug(1, "exit on SIGTERM");
-  exit(EXIT_SUCCESS);
+  exit_signal = SIGTERM;
+  exit_requested = 1;
 }
 
 int main(int argc, char **argv) {
@@ -272,7 +275,7 @@ int main(int argc, char **argv) {
   // now, get down to business
   if (sockets_open_stuff.sockets_open > 0) {
 
-    while (1) {
+    while (!exit_requested) {
       fd_set readSockSet;
       struct timeval timeout;
       FD_ZERO(&readSockSet);
@@ -294,8 +297,8 @@ int main(int argc, char **argv) {
           int socket_number = sockets_open_stuff.sockets[t].number;
           if (FD_ISSET(socket_number, &readSockSet)) {
 
-            SOCKADDR from_sock_addr;
-            memset(&from_sock_addr, 0, sizeof(SOCKADDR));
+            NQPTP_SOCKADDR from_sock_addr;
+            memset(&from_sock_addr, 0, sizeof(NQPTP_SOCKADDR));
 
             struct {
               struct cmsghdr cm;
@@ -368,7 +371,7 @@ int main(int argc, char **argv) {
               void *sender_addr = NULL;
               uint16_t sender_port = 0;
 
-              sa_family_t connection_ip_family = from_sock_addr.SAFAMILY;
+              sa_family_t connection_ip_family = from_sock_addr.NQPTP_SAFAMILY;
 
 #ifdef AF_INET6
               if (connection_ip_family == AF_INET6) {
@@ -441,8 +444,13 @@ int main(int argc, char **argv) {
       }
     }
   }
-  // should never get to here, unless no sockets were ever opened.
-  return 0;
+  if (exit_signal == SIGINT)
+    debug(1, "exit on SIGINT");
+  else if (exit_signal == SIGTERM)
+    debug(1, "exit on SIGTERM");
+
+  // should only get here after shutdown request, or if no sockets were opened.
+  return EXIT_SUCCESS;
 }
 
 void send_awakening_announcement_sequence(const uint64_t clock_id, const char *clock_ip,
@@ -485,14 +493,14 @@ void send_awakening_announcement_sequence(const uint64_t clock_id, const char *c
   // get the socket for the correct port -- 320 -- and family -- IPv4 or IPv6 -- to send it
   // from.
 
-  int s = 0;
+  int s = -1;
   unsigned t;
   for (t = 0; t < sockets_open_stuff.sockets_open; t++) {
     if ((sockets_open_stuff.sockets[t].port == 320) &&
         (sockets_open_stuff.sockets[t].family == ip_family))
       s = sockets_open_stuff.sockets[t].number;
   }
-  if (s == 0) {
+  if (s == -1) {
     debug(1, "sending socket not found for clock %" PRIx64 " at %s, family %s.", clock_id, clock_ip,
           ip_family == AF_INET    ? "IPv4"
           : ip_family == AF_INET6 ? "IPv6"

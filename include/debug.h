@@ -27,14 +27,27 @@
 void debug_init(int level, int show_elapsed_time, int show_relative_time, int show_file_and_line);
 int debug_level(); // get current debug level
 
-void _die(const char *filename, const int linenumber, const char *format, ...);
-void _warn(const char *filename, const int linenumber, const char *format, ...);
-void _inform(const char *filename, const int linenumber, const char *format, ...);
-void _debug(const char *filename, const int linenumber, int level, const char *format, ...);
+#if defined(__GNUC__) || defined(__clang__)
+#define NQPTP_PRINTF_FORMAT(fmt_index, first_arg_index)                                            \
+  __attribute__((format(printf, fmt_index, first_arg_index)))
+#else
+#define NQPTP_PRINTF_FORMAT(fmt_index, first_arg_index)
+#endif
 
-#define die(...) _die(__FILE__, __LINE__, __VA_ARGS__)
-#define debug(...) _debug(__FILE__, __LINE__, __VA_ARGS__)
-#define warn(...) _warn(__FILE__, __LINE__, __VA_ARGS__)
-#define inform(...) _inform(__FILE__, __LINE__, __VA_ARGS__)
+void debug_die(const char *filename, const int linenumber, const char *format, ...)
+    NQPTP_PRINTF_FORMAT(3, 4);
+void debug_warn(const char *filename, const int linenumber, const char *format, ...)
+    NQPTP_PRINTF_FORMAT(3, 4);
+void debug_inform(const char *filename, const int linenumber, const char *format, ...)
+    NQPTP_PRINTF_FORMAT(3, 4);
+void debug_log(const char *filename, const int linenumber, int level, const char *format, ...)
+    NQPTP_PRINTF_FORMAT(4, 5);
+
+#define die(...) debug_die(__FILE__, __LINE__, __VA_ARGS__)
+#define debug(...) debug_log(__FILE__, __LINE__, __VA_ARGS__)
+#define warn(...) debug_warn(__FILE__, __LINE__, __VA_ARGS__)
+#define inform(...) debug_inform(__FILE__, __LINE__, __VA_ARGS__)
+
+#undef NQPTP_PRINTF_FORMAT
 
 #endif

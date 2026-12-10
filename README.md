@@ -1,3 +1,10 @@
+> Please note: this is a personal, opinionated fork tailored to my own setup.  
+> The upstream project is located at: https://github.com/mikebrady/nqptp.git
+>
+> This repository is maintained as a friendly fork.
+> Upstream MAJOR.MINOR.PATCH is preserved; downstream releases are published as X.Y.Z-<fork>.N.
+> Details see [here](docs/Friendly-Fork.md)
+
 # NQPTP – Not Quite PTP
 `nqptp` is a daemon that monitors timing data from [PTP](https://en.wikipedia.org/wiki/Precision_Time_Protocol) clocks it sees on ports 319 and 320. It maintains per-client timing peer groups and shared memory interfaces, selecting the active master clock for each client.
 
@@ -54,7 +61,7 @@ $ cd nqptp
 $ autoreconf -fi # about a minute on a Raspberry Pi.
 $ ./configure --with-systemd-startup
 $ make
-# make check
+# make -j1 check
 # make install
 ```
 For Linux/systemd builds, native journald logging can be requested explicitly with:
@@ -86,12 +93,16 @@ $ cd nqptp
 $ autoreconf -fi
 $ ./configure --with-freebsd-startup
 $ make
-# make check
+# make -j1 check
 # make install
 ```
 The `make install` installs a startup script as requested. You should enable it and start it in the normal way:
 
 Unit and regression tests are integrated into `make check`. The C unit test suite uses [cmocka](https://cmocka.org/), which is required at configure time.
+For a serial validation run in this repository, use:
+```
+$ make -j1 check
+```
 
 ### First Install or Update?
 #### Linux

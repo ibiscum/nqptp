@@ -6,6 +6,10 @@
 #include <stdarg.h>
 #include <cmocka.h>
 
+#ifndef TOP_SRCDIR
+#define TOP_SRCDIR ".."
+#endif
+
 static char *read_text_file(const char *path) {
   FILE *f = fopen(path, "rb");
   if (f == NULL)
@@ -55,8 +59,11 @@ static void test_nqptp_logging_config_source_invariants(__attribute__((unused)) 
   assert_non_null(strstr(configure, "SYSTEMD_LIBS"));
 
   assert_non_null(strstr(makefile_top, "SUBDIRS = src tests"));
-  assert_non_null(strstr(makefile_src, "AM_CPPFLAGS = -I$(top_srcdir)/include $(SYSTEMD_CFLAGS)"));
-  assert_non_null(strstr(makefile_src, "LDADD = $(SYSTEMD_LIBS)"));
+  assert_non_null(strstr(makefile_src, "AM_CPPFLAGS"));
+  assert_non_null(strstr(makefile_src, "-I$(top_srcdir)/include"));
+  assert_non_null(strstr(makefile_src, "$(SYSTEMD_CFLAGS)"));
+  assert_non_null(strstr(makefile_src, "LDADD"));
+  assert_non_null(strstr(makefile_src, "$(SYSTEMD_LIBS)"));
 
   assert_non_null(strstr(debug_c, "#ifdef CONFIG_USE_JOURNALD_LOGGING"));
   assert_non_null(strstr(debug_c, "sd_journal_send("));

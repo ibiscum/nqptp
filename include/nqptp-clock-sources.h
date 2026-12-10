@@ -83,11 +83,13 @@ typedef struct {
 
 extern client_record clients[MAX_CLIENTS];
 
-int find_clock_source_record(char *sender_string, clock_source_private_data *clocks_private_info);
+int find_clock_source_record(const char *sender_string,
+                             clock_source_private_data *clocks_private_info);
 
-int create_clock_source_record(char *sender_string, clock_source_private_data *clocks_private_info);
+int create_clock_source_record(const char *sender_string,
+                               clock_source_private_data *clocks_private_info);
 
-int get_client_id(char *client_shared_memory_interface_name);
+int get_client_id(const char *client_shared_memory_interface_name);
 const char *get_client_name(int client_id);
 // non-zero if this client slot currently holds a live named interface
 int client_is_in_use(int client_id);

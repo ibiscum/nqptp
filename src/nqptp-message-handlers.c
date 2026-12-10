@@ -398,7 +398,7 @@ void handle_follow_up(char *buf, ssize_t recv_len, clock_source_private_data *cl
       clock_private_info->announcements_without_followups = 0; // we've seen a followup
 
       debug(2, "FOLLOWUP from %" PRIx64 ", %s.", clock_private_info->clock_id,
-            &clock_private_info->ip);
+            clock_private_info->ip);
       uint64_t offset = correctedPreciseOriginTimestamp - reception_time;
 
       int64_t jitter = 0;
@@ -579,7 +579,7 @@ void handle_follow_up(char *buf, ssize_t recv_len, clock_source_private_data *cl
       const size_t kMinValueLen = 28;   // orgId..scaledLastGmFreqChange
 
       if ((size_t)recv_len < consumed + kTlvHeaderLen) {
-        debug(2, "FollowUp TLV truncated -- no room for TLV header (recv_len %u, consumed %zu).",
+        debug(2, "FollowUp TLV truncated -- no room for TLV header (recv_len %zd, consumed %zu).",
               recv_len, consumed);
       } else {
         uint16_t tlvType = (uint16_t)((tlv[0] << 8) | tlv[1]);
@@ -587,7 +587,7 @@ void handle_follow_up(char *buf, ssize_t recv_len, clock_source_private_data *cl
 
         if ((size_t)recv_len < consumed + kTlvHeaderLen + tlvLen) {
           debug(2,
-                "FollowUp TLV truncated -- declared length %u exceeds packet (recv_len %u, "
+                "FollowUp TLV truncated -- declared length %u exceeds packet (recv_len %zd, "
                 "consumed %zu).",
                 tlvLen, recv_len, consumed);
         } else if (tlvType != 0x0003 || tlvLen < kMinValueLen) {
@@ -624,7 +624,7 @@ void handle_follow_up(char *buf, ssize_t recv_len, clock_source_private_data *cl
             debug_print_buffer(2, clock_private_info->ip, buf, (size_t)recv_len);
             debug(2,
                   "Clock ID: %" PRIx64 ", %" PRIx64 ", %s, Origin: %016" PRIx64 ", LPT: %016" PRIx64
-                  ", Offset: %016" PRIx64 ", Universal Offset: %016" PRIx64 ", packet length: %u.",
+                  ", Offset: %016" PRIx64 ", Universal Offset: %016" PRIx64 ", packet length: %zd.",
                   clock_private_info->clock_id, lpt, phase_change_hex,
                   preciseOriginTimestamp, lpt, offset, huh, recv_len);
 

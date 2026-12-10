@@ -25,6 +25,11 @@ static const char *kKitchen = "/nqptp-test-kitchen";
 static const char *kFoyer = "/nqptp-test-foyer";
 static const char *kPeerIP = "192.168.1.209";
 
+typedef struct {
+  pid_t daemon_pid;
+  int sock;
+} test_env_t;
+
 static void shm_path(const char *name, char *out, size_t out_len) {
   const char *leaf = name;
   if (leaf[0] == '/')
@@ -125,29 +130,77 @@ static void stop_nqptp_daemon(pid_t pid) {
   waitpid(pid, NULL, 0);
 }
 
-static void wait_for_daemon_start(pid_t pid) {
-  usleep(600000);
-  int status = 0;
-  pid_t w = waitpid(pid, &status, WNOHANG);
-  assert_true(w == 0);
+static void wait_for_daemon_start(pid_t pid, int sock) {
+  struct sockaddr_in addr;
+  memset(&addr, 0, sizeof(addr));
+  addr.sin_family = AF_INET;
+  addr.sin_port = htons(NQPTP_CONTROL_PORT);
+  addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+
+  char kitchen_path[256];
+  shm_path(kKitchen, kitchen_path, sizeof(kitchen_path));
+
+  char cmd[256];
+  snprintf(cmd, sizeof(cmd), "%s T %s", kKitchen, kPeerIP);
+  size_t len = strlen(cmd) + 1; // include terminating NUL
+
+  for (int i = 0; i < 50; i++) {
+    int status = 0;
+    pid_t w = waitpid(pid, &status, WNOHANG);
+    assert_true(w == 0);
+
+    ssize_t sent = sendto(sock, cmd, len, 0, (struct sockaddr *)&addr, sizeof(addr));
+    if ((sent == (ssize_t)len) && file_exists(kitchen_path))
+      return;
+    usleep(100000);
+  }
+  fail_msg("nqptp daemon did not become ready in time");
 }
 
-static void test_multi_client_isolation(__attribute__((unused)) void **state) {
-  if (geteuid() != 0)
-    skip();
+static int test_setup(void **state) {
+  if (geteuid() != 0) {
+    *state = NULL;
+    return 0;
+  }
 
-  const char *binary = getenv("NQPTP_BINARY");
-  if (binary == NULL || binary[0] == '\0')
-    binary = "../src/nqptp";
+  test_env_t *env = calloc(1, sizeof(*env));
+  assert_non_null(env);
+  env->daemon_pid = -1;
+  env->sock = -1;
 
   remove_if_exists(kKitchen);
   remove_if_exists(kFoyer);
 
-  pid_t daemon_pid = start_nqptp_daemon(binary);
-  wait_for_daemon_start(daemon_pid);
+  env->daemon_pid = start_nqptp_daemon(getenv("NQPTP_BINARY") && getenv("NQPTP_BINARY")[0] != '\0'
+                                           ? getenv("NQPTP_BINARY")
+                                           : "../src/nqptp");
+  env->sock = socket(AF_INET, SOCK_DGRAM, 0);
+  assert_true(env->sock >= 0);
+  wait_for_daemon_start(env->daemon_pid, env->sock);
 
-  int sock = socket(AF_INET, SOCK_DGRAM, 0);
-  assert_true(sock >= 0);
+  *state = env;
+  return 0;
+}
+
+static int test_teardown(void **state) {
+  test_env_t *env = *state;
+  if (env != NULL) {
+    if (env->sock >= 0)
+      close(env->sock);
+    stop_nqptp_daemon(env->daemon_pid);
+    free(env);
+  }
+  remove_if_exists(kKitchen);
+  remove_if_exists(kFoyer);
+  return 0;
+}
+
+static void test_multi_client_isolation(void **state) {
+  test_env_t *env = *state;
+  if (env == NULL)
+    skip();
+
+  int sock = env->sock;
 
   char cmd[256];
   snprintf(cmd, sizeof(cmd), "%s T %s", kKitchen, kPeerIP);
@@ -186,16 +239,11 @@ static void test_multi_client_isolation(__attribute__((unused)) void **state) {
   snprintf(cmd, sizeof(cmd), "%s E", kKitchen);
   send_command(sock, cmd);
   assert_true(read_master_clock(kFoyer, false) == UINT64_C(0xCCCCCCCCCCCCCCCC));
-
-  close(sock);
-  stop_nqptp_daemon(daemon_pid);
-  remove_if_exists(kKitchen);
-  remove_if_exists(kFoyer);
 }
 
 int main(void) {
   const struct CMUnitTest tests[] = {
-      cmocka_unit_test(test_multi_client_isolation),
+      cmocka_unit_test_setup_teardown(test_multi_client_isolation, test_setup, test_teardown),
   };
   return cmocka_run_group_tests(tests, NULL, NULL);
 }
